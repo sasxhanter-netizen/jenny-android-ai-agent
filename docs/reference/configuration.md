@@ -217,7 +217,7 @@ Toggles for the built-in tool groups. Only web search, location, phone use and S
 
 | Key | Type | Default | Effect |
 |---|---|---|---|
-| `tools.pythonExec.enable` | bool | `true` | Registers `python_exec` and the exec-session tools. |
+| `tools.pythonExec.enable` | bool | `false` | Registers `python_exec` and the exec-session tools. Off by default because execution is arbitrary Python in the gateway process, not a sandbox. Enable only when you trust the model and the content it reads. |
 | `tools.pythonExec.timeout` | int ≥ 0 | `60` | Seconds per execution. `0` means no limit. |
 | `tools.pythonExec.maxOutputChars` | int 1000–50000 | `10000` | Default output cap of `python_exec`, stated in the tool's description. A single call can ask for a different cap with its own `max_output_chars` (1000–50000). `write_stdin` polls use the same value as their default when they carry no `max_output_chars` of their own. |
 | `tools.pythonExec.allowedModules` | string[] | see below | Import allowlist. |

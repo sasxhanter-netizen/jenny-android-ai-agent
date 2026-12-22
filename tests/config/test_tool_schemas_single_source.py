@@ -22,6 +22,9 @@ def test_config_resolves_tool_subconfigs_without_rebuild() -> None:
 
     cfg = Config()
     assert isinstance(cfg.tools.python_exec, PythonExecConfig)
-    assert cfg.tools.python_exec.enable is True
+    # Arbitrary in-process Python is opt-in on fresh installs.
+    assert cfg.tools.python_exec.enable is False
+    # An explicit user choice remains respected.
+    assert Config.model_validate({"tools": {"pythonExec": {"enable": True}}}).tools.python_exec.enable is True
     # default_factory concreto (non ForwardRef): dump completo senza errori.
     assert "allowed_modules" in cfg.tools.python_exec.model_dump()

@@ -25,7 +25,9 @@ from jenny.pydantic_compat import Field
 class PythonExecConfig(Base):
     """Python exec tool configuration."""
 
-    enable: bool = True
+    # Arbitrary Python runs in-process and is not a security sandbox.
+    # Keep it opt-in on fresh installs; existing explicit user choices remain intact.
+    enable: bool = False
     timeout: int = Field(default=60, ge=0)  # 0 = no limit
     max_output_chars: int = Field(default=10_000, ge=1000, le=50_000)
     allowed_modules: list[str] = Field(

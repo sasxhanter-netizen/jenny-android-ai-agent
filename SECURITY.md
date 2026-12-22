@@ -59,8 +59,7 @@ The real containment lives outside the interpreter:
 executed code goes through the `http_get` / `http_post` builtins, which validate
 targets. Raw `httpx` can be re-enabled in config, accepting the risk.
 
-**If you do not trust the model, disable the tool:** `tools.pythonExec.enable = false`.
-That is the honest answer to "there is no sandbox" — in-process hardening is not.
+**The tool is disabled by default on fresh installations:** `tools.pythonExec.enable = false`. Enable it only when you trust the model and the content it reads. Existing installations that explicitly set the option keep that choice. That is the honest answer to "there is no sandbox" — in-process hardening is not.
 
 ## Filesystem access
 
