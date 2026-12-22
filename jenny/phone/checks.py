@@ -169,14 +169,15 @@ def costly_taps(steps: list[dict[str, Any]]) -> list[tuple[str, str]]:
     return names
 
 
-async def point_taps(steps: list[dict[str, Any]]) -> tuple[list[tuple[str, str]], str]:
-    """I tocchi a coordinate: i nomi che costano fra quelli su cui cadono, e il primo
-    punto dove non c'è un nome (``pt:x,y``, vuoto se non ce n'è).
+async def point_taps(steps: list[dict[str, Any]]) -> tuple[list[tuple[str, str]], list[str]]:
+    """Coordinate taps: costly named targets and every point whose target is unknown.
 
-    Un punto non dice che cosa tocca. Dove l'app ha un albero lo si chiede a lei
-    (``name_at``); dove non ce l'ha nessuno può sapere se lì c'è «Elimina»."""
+    An unnamed point is not safe to treat as an ordinary tap: the app may draw
+    its own controls, including destructive or financial actions. Unknown
+    points are therefore returned separately and always require moderator approval.
+    """
     costly: list[tuple[str, str]] = []
-    unnamed = ""
+    unnamed: list[str] = []
     for step in steps:
         if step.get("action") not in ("tap", "long_press") or step.get("ref"):
             continue
@@ -188,11 +189,10 @@ async def point_taps(steps: list[dict[str, Any]]) -> tuple[list[tuple[str, str]]
             name = None
         where = f"pt:{step['x']},{step['y']}"
         if not name:
-            unnamed = unnamed or where
+            unnamed.append(where)
         elif COSTLY_RE.search(name):
             costly.append((name, where))
     return costly, unnamed
-
 
 def types_password(steps: list[dict[str, Any]]) -> bool:
     for step in steps:
