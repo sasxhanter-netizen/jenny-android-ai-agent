@@ -26,6 +26,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Set up Python for Chaquopy
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify build Python
+        run: python3.11 --version
       - name: Accept Android SDK licenses
         run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses
       - name: Install required Android SDK packages
