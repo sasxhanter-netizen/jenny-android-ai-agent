@@ -12,9 +12,10 @@ from __future__ import annotations
 
 import hashlib
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Literal
+from typing import Iterator, Literal
 
 Attribution = Literal["said", "inferred", "external", "unknown"]
 Status = Literal["candidate", "reviewed", "rejected", "accepted"]
@@ -62,6 +63,19 @@ def _connect(path: Path) -> sqlite3.Connection:
     return connection
 
 
+@contextmanager
+def _database(path: Path) -> Iterator[sqlite3.Connection]:
+    db = _connect(path)
+    try:
+        yield db
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+
 def append_observation(
     workspace: Path,
     *,
@@ -92,7 +106,7 @@ def append_observation(
         raise ValueError("confidence must be between 0 and 1")
     timestamp = observed_at or datetime.now(timezone.utc).isoformat()
     path = sidecar_path(workspace)
-    with _connect(path) as db:
+    with _database(path) as db:
         cursor = db.execute(
             """INSERT INTO observations
                (memory_ref, source_kind, source_ref, attribution, confidence,
@@ -109,8 +123,7 @@ def observations_for(workspace: Path, memory_ref: str) -> list[dict[str, object]
     path = sidecar_path(workspace)
     if not path.is_file():
         return []
-    with sqlite3.connect(path, timeout=5.0) as db:
-        db.row_factory = sqlite3.Row
+    with _database(path) as db:
         rows = db.execute(
             """SELECT id, memory_ref, source_kind, source_ref, attribution,
                       confidence, observed_at, verified_at, content_hash, status
