@@ -222,12 +222,25 @@ async def actions(steps: list[dict[str, Any]], goal: str) -> list[Action]:
             detail=f"{name} — goal: {goal}" if goal else name,
             names=(name, target.removeprefix("link:")), label=name,
         ))
-    point_costly, _unnamed = await point_taps(steps)
+    point_costly, unnamed_points = await point_taps(steps)
     for what, _where in [*costly_taps(steps), *point_costly]:
         app = last or await label(await touched_app() or "")
         out.append(Action(
             tool=ACT_TOOL, kind="costly", target=f"{app}:{what}",
             detail=f"«{what}» in {app}" + (f" — goal: {goal}" if goal else ""),
             label=what,
+        ))
+    # Unknown coordinate targets must never inherit the ordinary per-app
+    # approval. The model cannot tell whether a nameless point is Delete, Pay,
+    # Send, or a harmless control, so each such tap gets a one-off costly gate.
+    for where in unnamed_points:
+        app = last or await label(await touched_app() or "")
+        out.append(Action(
+            tool=ACT_TOOL,
+            kind="costly",
+            target=f"{app}:unidentified:{where}",
+            detail=f"unidentified screen point {where} in {app}"
+                   + (f" — goal: {goal}" if goal else ""),
+            label="unidentified screen point",
         ))
     return out
