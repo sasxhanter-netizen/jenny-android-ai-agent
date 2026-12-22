@@ -70,7 +70,9 @@ async def test_a_tap_on_a_point_is_read_by_its_name(phone) -> None:
     named = await checks.actions([{"action": "tap", "x": 10, "y": 20}], "")
     assert [a.label for a in named if a.kind == "costly"] == ["Elimina chat"]
     nameless = await checks.actions([{"action": "tap", "x": 30, "y": 40}], "")
-    assert [a.kind for a in nameless] == ["app"]
+    assert [a.kind for a in nameless] == ["app", "costly"]
+    assert nameless[-1].label == "unidentified screen point"
+    assert "pt:30,40" in nameless[-1].target
 
 
 async def test_a_link_counts_for_its_site(phone) -> None:
